@@ -1,1 +1,76 @@
 # catalog-nix-packages
+
+Nix packages for Philomagi's tools.
+
+## Packages
+
+| Package | Upstream | Distribution |
+| --- | --- | --- |
+| git-kura | [tooppoo/git-kura](https://github.com/tooppoo/git-kura) | Official release binary |
+
+Supported systems: x86_64-linux, aarch64-linux, x86_64-darwin, aarch64-darwin.
+
+## Usage
+
+Enable the Nix command and flakes experimental features if needed.
+
+```sh
+nix run github:tooppoo/catalog-nix-packages#git-kura -- --help
+nix profile install github:tooppoo/catalog-nix-packages#git-kura
+git kura --version
+```
+
+For an existing NixOS or Home Manager flake, add an input:
+
+```nix
+inputs.catalog-nix = {
+  url = "github:tooppoo/catalog-nix-packages";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+Use the package directly in a module where `inputs` is available:
+
+```nix
+home.packages = [
+  inputs.catalog-nix.packages.${pkgs.stdenv.hostPlatform.system}.git-kura
+];
+```
+
+Alternatively, apply `inputs.catalog-nix.overlays.default` to your nixpkgs
+instance and install `pkgs.git-kura`. Use `environment.systemPackages`
+instead of `home.packages` for system-wide NixOS installation.
+
+The binary is installed immutably. Repository-local state and tools installed
+by `git kura tools install` remain writable and managed by git-kura; the latter
+still contacts GitHub at runtime.
+
+## Maintainer workflow
+
+1. Publish the upstream git-kura release.
+2. Dispatch the **Update git-kura** workflow on main with the release version.
+3. Review the generated PR; confirm the version, signed checksum verification,
+   and successful Nix CI on all four native platforms before merging.
+   GitHub may suppress or require approval for CI triggered by its default
+   workflow token; if needed dispatch **Nix CI** on the update branch manually.
+   The repository must allow Actions to create pull requests.
+4. Consumers update their flake input or Nix profile when ready.
+
+The updater checks the Sigstore signature of the checksum file against the exact
+upstream release workflow and tag before regenerating release.json. Nix verifies
+each archive against its pinned SHA-256. The package definition does not change
+for routine release updates. CI independently compares committed metadata with
+the verified checksum file and tests both local flake evaluation and native
+build/runtime behavior through the published GitHub flake reference.
+
+To regenerate locally (requires gh, cosign, Python 3 and GitHub access):
+
+```sh
+bash scripts/update-git-kura.sh v0.2.0
+git diff -- packages/git-kura/release.json
+```
+
+Run the local smoke test using `bash scripts/smoke-git-kura.sh`.
+
+`flake.lock` pins the catalog's own nixpkgs; update it separately using
+`nix flake update nixpkgs`. Consumers can override it via follows.
