@@ -6,9 +6,11 @@ Nix packages for Philomagi's tools.
 
 | Package | Upstream | Distribution |
 | --- | --- | --- |
-| git-kura | [tooppoo/git-kura](https://github.com/tooppoo/git-kura) | Official release binary |
+| git-kura | [tooppoo/git-kura](https://github.com/tooppoo/git-kura) | Official release binary; signed checksums |
+| enozunu | [tooppoo/enozunu](https://github.com/tooppoo/enozunu) | Official release binary; unsigned checksums |
 
-Supported systems: x86_64-linux, aarch64-linux, x86_64-darwin, aarch64-darwin.
+git-kura and enozunu support x86_64-linux, aarch64-linux, x86_64-darwin,
+and aarch64-darwin.
 
 The catalog uses Nixpkgs 26.11 for Linux and Apple Silicon. Intel macOS
 (`x86_64-darwin`) is a temporary compatibility target using the separate
@@ -25,6 +27,7 @@ Enable the Nix command and flakes experimental features if needed.
 nix run github:tooppoo/catalog-nix-packages#git-kura -- --help
 nix profile install github:tooppoo/catalog-nix-packages#git-kura
 git kura --version
+nix run github:tooppoo/catalog-nix-packages#enozunu -- --version
 ```
 
 For an existing NixOS or Home Manager flake, add an input:
@@ -41,11 +44,13 @@ Use the package directly in a module where `inputs` is available:
 ```nix
 home.packages = [
   inputs.catalog-nix.packages.${pkgs.stdenv.hostPlatform.system}.git-kura
+  inputs.catalog-nix.packages.${pkgs.stdenv.hostPlatform.system}.enozunu
 ];
 ```
 
 Alternatively, apply `inputs.catalog-nix.overlays.default` to your nixpkgs
-instance and install `pkgs.git-kura`. The overlay uses the consumer's Nixpkgs;
+instance and install `pkgs.git-kura` and `pkgs.enozunu`. The overlay uses the
+consumer's Nixpkgs;
 on Intel macOS, use a compatible 26.05 Nixpkgs or the catalog's direct
 package output. Use `environment.systemPackages`
 instead of `home.packages` for system-wide NixOS installation.
@@ -60,12 +65,22 @@ still contacts GitHub at runtime.
   verification, release version reading, and published-flake test dispatch).
 - `scripts/git-kura/`: git-kura-specific release metadata generation, updates,
   integrity checks, and runtime smoke tests.
+- `scripts/enozunu/`: enozunu-specific release generation, updates, checksum
+  consistency checks, and smoke tests.
 
 Run the scripts from the repository root. Add package-specific scripts under
 `scripts/<package>/`, not directly under `scripts/`. Share only logic that is
 independent of a particular package.
 
 ## Maintainer workflow
+
+For enozunu, use **Update enozunu** with the release version. Its upstream
+release publishes unsigned checksums, so the updater requires agreement with
+GitHub API asset digests. This checks consistency but is not a cryptographic
+publisher signature. Nix still verifies every downloaded archive against its
+pinned SHA-256. git-kura's Sigstore verification remains mandatory.
+
+### git-kura
 
 1. Publish the upstream git-kura release.
 2. Dispatch the **Update git-kura** workflow on main with the release version.

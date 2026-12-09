@@ -16,10 +16,12 @@
     in {
       overlays.default = final: prev: {
         git-kura = final.callPackage ./packages/git-kura { };
+        enozunu = final.callPackage ./packages/enozunu { };
       };
 
       packages = forAllSystems (system: {
         git-kura = (pkgsFor system).callPackage ./packages/git-kura { };
+        enozunu = (pkgsFor system).callPackage ./packages/enozunu { };
       });
     };
 }

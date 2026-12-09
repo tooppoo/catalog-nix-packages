@@ -1,0 +1,21 @@
+{
+  "version": "0.6.0",
+  "assets": {
+    "aarch64-darwin": {
+      "url": "https://github.com/tooppoo/enozunu/releases/download/0.6.0/enozunu_0.6.0_Darwin_arm64.tar.gz",
+      "sha256": "b04658506b0f679b4a4a952ffbdc25397883910966beb943709a3c06a99a9f7c"
+    },
+    "aarch64-linux": {
+      "url": "https://github.com/tooppoo/enozunu/releases/download/0.6.0/enozunu_0.6.0_Linux_aarch64.tar.gz",
+      "sha256": "cff45af51358a7feaaa4de0be261009a85bba2635713651f1134b2b98a97109d"
+    },
+    "x86_64-darwin": {
+      "url": "https://github.com/tooppoo/enozunu/releases/download/0.6.0/enozunu_0.6.0_Darwin_x86_64.tar.gz",
+      "sha256": "337fca2c991f8dd6cfc1c98b39c51ab9dd27146a9b53488e786f53d8ee621b79"
+    },
+    "x86_64-linux": {
+      "url": "https://github.com/tooppoo/enozunu/releases/download/0.6.0/enozunu_0.6.0_Linux_x86_64.tar.gz",
+      "sha256": "33b39ea32dc83e73300f0fbcd27dd4951ca982dbd42f2119934acc9232eb4a7b"
+    }
+  }
+}
