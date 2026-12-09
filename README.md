@@ -8,13 +8,9 @@ Nix packages for Philomagi's tools.
 | --- | --- | --- |
 | git-kura | [tooppoo/git-kura](https://github.com/tooppoo/git-kura) | Official release binary; signed checksums |
 | enozunu | [tooppoo/enozunu](https://github.com/tooppoo/enozunu) | Official release binary; unsigned checksums |
-| cf | [cloudflare/cf](https://github.com/cloudflare/cf) | Re-export of Nixpkgs' Cloudflare CLI |
 
 git-kura and enozunu support x86_64-linux, aarch64-linux, x86_64-darwin,
-and aarch64-darwin. cf supports the same systems except Intel macOS (upstream
-Nixpkgs package platform restriction). cf tracks the pinned Nixpkgs input;
-the current 26.11 pin provides 1.0.0-beta.32, not the upstream stable 1.0.0.
-No custom cf build or override is maintained.
+and aarch64-darwin.
 
 The catalog uses Nixpkgs 26.11 for Linux and Apple Silicon. Intel macOS
 (`x86_64-darwin`) is a temporary compatibility target using the separate
@@ -32,7 +28,6 @@ nix run github:tooppoo/catalog-nix-packages#git-kura -- --help
 nix profile install github:tooppoo/catalog-nix-packages#git-kura
 git kura --version
 nix run github:tooppoo/catalog-nix-packages#enozunu -- --version
-nix run github:tooppoo/catalog-nix-packages#cf -- --version
 ```
 
 For an existing NixOS or Home Manager flake, add an input:
@@ -54,9 +49,8 @@ home.packages = [
 ```
 
 Alternatively, apply `inputs.catalog-nix.overlays.default` to your nixpkgs
-instance and install `pkgs.git-kura` and `pkgs.enozunu`. Use `pkgs.cf` from
-Nixpkgs directly where supported; the catalog also exposes it through its
-`packages` output. The overlay does not override `cf`. The overlay uses the consumer's Nixpkgs;
+instance and install `pkgs.git-kura` and `pkgs.enozunu`. The overlay uses the
+consumer's Nixpkgs;
 on Intel macOS, use a compatible 26.05 Nixpkgs or the catalog's direct
 package output. Use `environment.systemPackages`
 instead of `home.packages` for system-wide NixOS installation.
@@ -73,7 +67,6 @@ still contacts GitHub at runtime.
   integrity checks, and runtime smoke tests.
 - `scripts/enozunu/`: enozunu-specific release generation, updates, checksum
   consistency checks, and smoke tests.
-- `scripts/cf/`: Cloudflare CLI smoke test.
 
 Run the scripts from the repository root. Add package-specific scripts under
 `scripts/<package>/`, not directly under `scripts/`. Share only logic that is
@@ -86,10 +79,6 @@ release publishes unsigned checksums, so the updater requires agreement with
 GitHub API asset digests. This checks consistency but is not a cryptographic
 publisher signature. Nix still verifies every downloaded archive against its
 pinned SHA-256. git-kura's Sigstore verification remains mandatory.
-
-For cf, update the Nixpkgs input (or the consumer's followed Nixpkgs input) when
-an acceptable upstream package revision becomes available. No separate cf
-release-update workflow is needed.
 
 ### git-kura
 

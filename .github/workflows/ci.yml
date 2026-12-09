@@ -46,6 +46,3 @@ jobs:
         run: bash scripts/common/test-published-flake.sh scripts/git-kura/smoke-test.sh
       - name: Build and test enozunu
         run: bash scripts/common/test-published-flake.sh scripts/enozunu/smoke-test.sh
-      - name: Build and test Cloudflare CLI
-        if: matrix.runner != 'macos-15-intel'
-        run: bash scripts/common/test-published-flake.sh scripts/cf/smoke-test.sh
