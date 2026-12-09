@@ -2,7 +2,7 @@
 set -euo pipefail
 
 flake_ref=${1:-.}
-expected=$(python3 scripts/git-kura-version.py)
+expected=$(python3 scripts/common/release-version.py packages/git-kura/release.json)
 nix flake check "$flake_ref" --no-update-lock-file
 package=$(nix build "$flake_ref#git-kura" --no-link --print-out-paths --no-update-lock-file)
 export PATH="$package/bin:$PATH"

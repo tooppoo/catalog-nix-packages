@@ -21,7 +21,7 @@ jobs:
       - name: Verify release metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/verify-git-kura-release.sh
+        run: bash scripts/git-kura/verify-release.sh
 
   build:
     needs: release-integrity
@@ -39,4 +39,4 @@ jobs:
       - name: Check local flake
         run: nix flake check --no-update-lock-file
       - name: Build and test published flake
-        run: bash scripts/test-published-flake.sh
+        run: bash scripts/common/test-published-flake.sh scripts/git-kura/smoke-test.sh

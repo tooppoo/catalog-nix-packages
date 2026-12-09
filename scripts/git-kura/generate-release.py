@@ -40,7 +40,7 @@ def generate(tag: str, checksums: str) -> dict:
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        sys.exit("usage: git-kura-release.py TAG VERIFIED_CHECKSUM_FILE")
+        sys.exit("usage: generate-release.py TAG VERIFIED_CHECKSUM_FILE")
     try:
         result = generate(sys.argv[1], Path(sys.argv[2]).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:

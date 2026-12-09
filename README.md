@@ -54,6 +54,17 @@ The binary is installed immutably. Repository-local state and tools installed
 by `git kura tools install` remain writable and managed by git-kura; the latter
 still contacts GitHub at runtime.
 
+## Script layout
+
+- `scripts/common/`: shared catalog helpers (signed-checksum retrieval and
+  verification, release version reading, and published-flake test dispatch).
+- `scripts/git-kura/`: git-kura-specific release metadata generation, updates,
+  integrity checks, and runtime smoke tests.
+
+Run the scripts from the repository root. Add package-specific scripts under
+`scripts/<package>/`, not directly under `scripts/`. Share only logic that is
+independent of a particular package.
+
 ## Maintainer workflow
 
 1. Publish the upstream git-kura release.
@@ -75,11 +86,11 @@ build/runtime behavior through the published GitHub flake reference.
 To regenerate locally (requires gh, cosign, Python 3 and GitHub access):
 
 ```sh
-bash scripts/update-git-kura.sh v0.2.0
+bash scripts/git-kura/update-release.sh v0.2.0
 git diff -- packages/git-kura/release.json
 ```
 
-Run the local smoke test using `bash scripts/smoke-git-kura.sh`.
+Run the local smoke test using `bash scripts/git-kura/smoke-test.sh`.
 
 `flake.lock` pins the catalog's own nixpkgs; update it separately using
 `nix flake update nixpkgs`. Update the Intel macOS compatibility input separately
