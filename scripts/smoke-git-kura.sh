@@ -8,7 +8,7 @@ package=$(nix build "$flake_ref#git-kura" --no-link --print-out-paths --no-updat
 export PATH="$package/bin:$PATH"
 test "$(git-kura --version)" = "$expected"
 test "$(git kura --version)" = "$expected"
-git kura --help
+git-kura --help
 
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT

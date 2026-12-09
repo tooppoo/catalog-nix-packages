@@ -10,6 +10,13 @@ Nix packages for Philomagi's tools.
 
 Supported systems: x86_64-linux, aarch64-linux, x86_64-darwin, aarch64-darwin.
 
+The catalog uses Nixpkgs 26.11 for Linux and Apple Silicon. Intel macOS
+(`x86_64-darwin`) is a temporary compatibility target using the separate
+`nixpkgs-intel-darwin` input (26.05), because Nixpkgs 26.11 removed support.
+26.05 receives security updates only until the end of 2026; Intel macOS
+support must be reassessed before that date. The older input is not used to
+build the other three systems.
+
 ## Usage
 
 Enable the Nix command and flakes experimental features if needed.
@@ -38,7 +45,9 @@ home.packages = [
 ```
 
 Alternatively, apply `inputs.catalog-nix.overlays.default` to your nixpkgs
-instance and install `pkgs.git-kura`. Use `environment.systemPackages`
+instance and install `pkgs.git-kura`. The overlay uses the consumer's Nixpkgs;
+on Intel macOS, use a compatible 26.05 Nixpkgs or the catalog's direct
+package output. Use `environment.systemPackages`
 instead of `home.packages` for system-wide NixOS installation.
 
 The binary is installed immutably. Repository-local state and tools installed
@@ -73,4 +82,6 @@ git diff -- packages/git-kura/release.json
 Run the local smoke test using `bash scripts/smoke-git-kura.sh`.
 
 `flake.lock` pins the catalog's own nixpkgs; update it separately using
-`nix flake update nixpkgs`. Consumers can override it via follows.
+`nix flake update nixpkgs`. Update the Intel macOS compatibility input separately
+with `nix flake update nixpkgs-intel-darwin`. Consumers can override inputs via
+follows; the Intel input must remain on a revision that supports Intel macOS.

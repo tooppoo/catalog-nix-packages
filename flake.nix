@@ -2,18 +2,24 @@
   description = "Philomagi's Nix package catalog";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  # Nixpkgs 26.11 no longer supports Intel macOS.
+  inputs.nixpkgs-intel-darwin.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, nixpkgs-intel-darwin }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
+      pkgsFor = system:
+        if system == "x86_64-darwin"
+        then nixpkgs-intel-darwin.legacyPackages.${system}
+        else nixpkgs.legacyPackages.${system};
     in {
       overlays.default = final: prev: {
         git-kura = final.callPackage ./packages/git-kura { };
       };
 
       packages = forAllSystems (system: {
-        git-kura = nixpkgs.legacyPackages.${system}.callPackage ./packages/git-kura { };
+        git-kura = (pkgsFor system).callPackage ./packages/git-kura { };
       });
     };
 }
