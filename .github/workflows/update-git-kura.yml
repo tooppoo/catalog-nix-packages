@@ -1,0 +1,42 @@
+name: Update git-kura
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable git-kura release version (e.g. v0.2.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-git-kura
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: sigstore/cosign-installer@v3
+      - name: Update verified release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/git-kura/update-release.sh "$VERSION"
+      - run: git diff --check
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: update/git-kura
+          delete-branch: true
+          commit-message: Update git-kura release
+          title: Update git-kura release
+          body: |
+            Updates the pinned release metadata using the upstream checksums.txt
+            verified against the exact release workflow/tag Sigstore identity.
+            Review the version and ensure Nix CI passes before merging.
+          add-paths: packages/git-kura/release.json

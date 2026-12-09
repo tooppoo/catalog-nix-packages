@@ -1,0 +1,42 @@
+name: Nix CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-integrity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@v3
+      - name: Verify release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/git-kura/verify-release.sh
+
+  build:
+    needs: release-integrity
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - name: Check local flake
+        run: nix flake check --no-update-lock-file
+      - name: Build and test published flake
+        run: bash scripts/common/test-published-flake.sh scripts/git-kura/smoke-test.sh
