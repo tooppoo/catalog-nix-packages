@@ -1,0 +1,41 @@
+name: Update enozunu
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable enozunu release version (e.g. 0.6.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-enozunu
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Update release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/enozunu/update-release.sh "$VERSION"
+      - run: git diff --check
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: update/enozunu
+          delete-branch: true
+          commit-message: Update enozunu release
+          title: Update enozunu release
+          body: |
+            Updates the pinned release metadata using the upstream checksums.txt
+            cross-checked against GitHub release asset SHA-256 digests (unsigned).
+            Review the version and ensure Nix CI passes before merging.
+          add-paths: packages/enozunu/release.json

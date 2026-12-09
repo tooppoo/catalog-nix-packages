@@ -16,10 +16,15 @@
     in {
       overlays.default = final: prev: {
         git-kura = final.callPackage ./packages/git-kura { };
+        enozunu = final.callPackage ./packages/enozunu { };
       };
 
       packages = forAllSystems (system: {
         git-kura = (pkgsFor system).callPackage ./packages/git-kura { };
+        enozunu = (pkgsFor system).callPackage ./packages/enozunu { };
+      } // nixpkgs.lib.optionalAttrs (system != "x86_64-darwin") {
+        # Re-export the existing Cloudflare CLI; do not override nixpkgs.cf.
+        cf = (pkgsFor system).cf;
       });
     };
 }
